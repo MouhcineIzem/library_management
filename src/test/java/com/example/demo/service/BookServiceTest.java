@@ -12,7 +12,7 @@ public class BookServiceTest {
 
         String title = "Clean Code";
 
-        assertEquals("Clean Code", title);
+        assertEquals("Java", title);
     }
 
     @Test
