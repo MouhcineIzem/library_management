@@ -1,0 +1,61 @@
+
+name: Spring Boot CI
+
+# Événements qui déclenchent le workflow
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+# Permissions minimales nécessaires
+permissions:
+  contents: read
+
+# Les jobs du workflow
+jobs:
+
+  # Job de compilation et de tests
+  build:
+
+    name: Build and Test
+
+    # Machine virtuelle utilisée
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Étape 1 : récupérer le code source
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Étape 2 : installer Java 21
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Étape 3 : afficher la version Java
+      - name: Check Java version
+        run: java -version
+
+      # Étape 4 : compiler et exécuter les tests
+      - name: Build with Maven
+        run: ./mvnw --batch-mode clean verify
+
+      # Étape 5 : sauvegarder le JAR généré
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: library-management-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 7
